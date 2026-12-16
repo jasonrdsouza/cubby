@@ -77,6 +77,12 @@ The commands require direct access to the underlying `cubby.db` file, and the se
 #### Transport Security
 **Note that Cubby itself does not provide transport level security. It is up to the system administrator to ensure that Cubby is only accessible via a secure channel (ie. HTTPS).** The easiest way to accomplish this is to use a reverse proxy like [NGINX](https://www.nginx.com/) or [Caddy](https://caddyserver.com/).
 
+By default, Cubby listens on all network interfaces. When the reverse proxy runs on the same machine, use `-host` to accept only local connections, so that other machines can't bypass the proxy and connect over plain HTTP:
+
+```bash
+./bin/cubby serve -path data/cubby.db -host 127.0.0.1
+```
+
 User auth is accomplished via HTTP basic auth ([hence the need for transport level security](https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication#security_of_basic_authentication)), and so should work with myriad web-native tooling (eg. browsers, curl, httpie, etc).
 
 #### Cross-Site Request Forgery
