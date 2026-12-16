@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"strconv"
@@ -18,6 +19,7 @@ func main() {
 	SetENV()
 
 	serveCmd := flag.NewFlagSet("serve", flag.ExitOnError)
+	serveHost := serveCmd.String("host", "", "address to listen on, eg. 127.0.0.1 to only accept local connections (default all interfaces)")
 	servePort := serveCmd.Int("port", 8383, "port to serve on")
 	serveFile := serveCmd.String("path", "cubby.db", "filepath to store cubby data at")
 	serveMaxSize := serveCmd.Int("max", 10, "max cubby object size in MB")
@@ -104,7 +106,7 @@ func main() {
 	switch os.Args[1] {
 	case "serve":
 		serveCmd.Parse(os.Args[2:])
-		startServer(*servePort, *serveFile, *serveMaxSize, *serveTrustedOrigins)
+		startServer(*serveHost, *servePort, *serveFile, *serveMaxSize, *serveTrustedOrigins)
 	case "credentials":
 		credentialsCmd.Parse(os.Args[2:])
 		cubbyServer := adminServer(*credentialsDbFile)
@@ -206,7 +208,7 @@ func adminServer(dbPath string) *CubbyServer {
 	return cubby
 }
 
-func startServer(port int, dbPath string, maxObjectSizeMB int, trustedOrigins string) {
+func startServer(host string, port int, dbPath string, maxObjectSizeMB int, trustedOrigins string) {
 	cubby, err := NewCubbyServer(dbPath, maxObjectSizeMB)
 	if err != nil {
 		log.Fatal(err)
@@ -221,7 +223,7 @@ func startServer(port int, dbPath string, maxObjectSizeMB int, trustedOrigins st
 	if err != nil {
 		log.Fatal(err)
 	}
-	addr := ":" + strconv.Itoa(port)
+	addr := net.JoinHostPort(host, strconv.Itoa(port))
 	log.Printf("Starting cubby server on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, handler))
 }

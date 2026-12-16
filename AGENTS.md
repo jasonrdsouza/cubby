@@ -34,6 +34,8 @@ Start the server locally:
 
 Default port is 8383. Access the UI at http://localhost:8383/
 
+Listens on all interfaces by default; pass `-host 127.0.0.1` to only accept local connections.
+
 ### User Management
 
 All user commands require direct access to the BoltDB file (the server must be stopped):
